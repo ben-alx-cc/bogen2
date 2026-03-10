@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Maskable icon: Inhalt innerhalb der Safe-Zone (80% = 410x410, zentriert bei 51..461) -->
+  <rect width="512" height="512" fill="#1a56db"/>
+  <text x="256" y="246" text-anchor="middle" dominant-baseline="central" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="175" fill="#ffffff">CA</text>
+  <polyline points="130,345 190,345 212,313 245,385 275,325 298,345 382,345" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+</svg>

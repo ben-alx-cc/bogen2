@@ -1,0 +1,27 @@
+{
+  "name": "Kardiale Amyloidose \u2013 Risikoabsch\u00e4tzung",
+  "short_name": "CA-Risiko",
+  "description": "Fragebogen zur strukturierten Risikoabsch\u00e4tzung bei kardialer Amyloidose",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f4f8",
+  "theme_color": "#1a56db",
+  "lang": "de",
+  "categories": ["medical", "health"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

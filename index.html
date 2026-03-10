@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kardiale Amyloidose – Risikoabschätzung</title>
+
+<!-- PWA: Web App Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- PWA: Theme-Farbe (Adressleiste auf Android, Titelleiste auf Desktop) -->
+<meta name="theme-color" content="#1a56db">
+
+<!-- PWA: iOS-spezifische Meta-Tags fuer Homescreen-Installation -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CA-Risiko">
+<link rel="apple-touch-icon" id="apple-touch-icon" href="icon.svg">
+
+<!-- Favicon -->
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<style>
+/* ========================================
+   Reset & Basis
+   ======================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background: #f0f4f8;
+    color: #1e293b;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ========================================
+   Layout
+   ======================================== */
+.app-container {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.page {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    animation: fadeIn 0.3s ease;
+}
+
+.page.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========================================
+   Header
+   ======================================== */
+.app-header {
+    text-align: center;
+    padding: 24px 0 16px;
+}
+
+.app-header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1a56db;
+    margin-bottom: 4px;
+}
+
+.app-header p {
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+/* ========================================
+   Karten
+   ======================================== */
+.card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.card h2 {
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    color: #1e293b;
+}
+
+.card h3 {
+    font-size: 1rem;
+    margin-bottom: 12px;
+    color: #334155;
+}
+
+/* ========================================
+   Formularelemente
+   ======================================== */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #475569;
+}
+
+.form-group input[type="text"],
+.form-group input[type="date"] {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #1e293b;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #1a56db;
+    background: #fff;
+}
+
+.form-group input.invalid {
+    border-color: #dc2626;
+}
+
+.error-text {
+    color: #dc2626;
+    font-size: 0.82rem;
+    margin-top: 4px;
+    display: none;
+}
+
+.error-text.visible {
+    display: block;
+}
+
+/* ========================================
+   Buttons
+   ======================================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 52px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    text-decoration: none;
+    width: 100%;
+}
+
+.btn-primary {
+    background: #1a56db;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #1e40af;
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.btn-secondary:hover {
+    background: #cbd5e1;
+}
+
+.btn-secondary:active {
+    transform: scale(0.98);
+}
+
+.btn-success {
+    background: #16a34a;
+    color: #fff;
+}
+
+.btn-success:hover {
+    background: #15803d;
+}
+
+.btn-outline {
+    background: transparent;
+    color: #1a56db;
+    border: 2px solid #1a56db;
+}
+
+.btn-outline:hover {
+    background: #eff6ff;
+}
+
+.btn-sm {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    min-height: 44px;
+}
+
+/* ========================================
+   QR-Code
+   ======================================== */
+.qr-section {
+    text-align: center;
+    padding: 16px 0;
+}
+
+.qr-section p {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 10px;
+}
+
+#qr-container {
+    display: inline-block;
+}
+
+#qr-container canvas {
+    border-radius: 8px;
+}
+
+/* ========================================
+   Fortschrittsbalken
+   ======================================== */
+.progress-wrapper {
+    margin-bottom: 20px;
+}
+
+.progress-text {
+    font-size: 0.85rem;
+    color: #64748b;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.progress-bar-bg {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: #1a56db;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+/* ========================================
+   Fragebogen – Antwortoptionen
+   ======================================== */
+.question-text {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: #1e293b;
+    margin-bottom: 20px;
+}
+
+.answer-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.answer-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 16px 18px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: left;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    color: #1e293b;
+}
+
+.answer-btn:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+}
+
+.answer-btn:active {
+    transform: scale(0.98);
+}
+
+.answer-btn.selected {
+    border-color: #1a56db;
+    background: #dbeafe;
+    font-weight: 600;
+}
+
+.answer-radio {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    border: 2px solid #cbd5e1;
+    border-radius: 50%;
+    margin-right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+
+.answer-btn.selected .answer-radio {
+    border-color: #1a56db;
+    background: #1a56db;
+}
+
+.answer-btn.selected .answer-radio::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.nav-buttons .btn {
+    flex: 1;
+}
+
+/* ========================================
+   Ergebnisseite
+   ======================================== */
+.risk-display {
+    text-align: center;
+    padding: 24px 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+
+.risk-display.risk-niedrig {
+    background: #f0fdf4;
+    border: 2px solid #86efac;
+}
+
+.risk-display.risk-mittel {
+    background: #fffbeb;
+    border: 2px solid #fcd34d;
+}
+
+.risk-display.risk-hoch {
+    background: #fef2f2;
+    border: 2px solid #fca5a5;
+}
+
+.risk-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+}
+
+.risk-niedrig .risk-label { color: #15803d; }
+.risk-mittel .risk-label { color: #b45309; }
+.risk-hoch .risk-label { color: #dc2626; }
+
+.risk-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+.risk-niedrig .risk-value { color: #16a34a; }
+.risk-mittel .risk-value { color: #d97706; }
+.risk-hoch .risk-value { color: #dc2626; }
+
+.risk-points {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.contributing-factors {
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+}
+
+.contributing-factors h4 {
+    font-size: 0.9rem;
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+.contributing-factors ul {
+    list-style: none;
+    padding: 0;
+}
+
+.contributing-factors li {
+    padding: 6px 0;
+    font-size: 0.9rem;
+    color: #334155;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.contributing-factors li:last-child {
+    border-bottom: none;
+}
+
+.contributing-factors li::before {
+    content: '• ';
+    color: #1a56db;
+    font-weight: 700;
+}
+
+.disclaimer {
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 16px 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #92400e;
+}
+
+.disclaimer strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 12px;
+    font-size: 0.9rem;
+}
+
+.info-label {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.info-value {
+    color: #1e293b;
+    word-break: break-all;
+}
+
+/* ========================================
+   EKG-Modul
+   ======================================== */
+.ekg-section {
+    margin-top: 8px;
+}
+
+.ekg-section h2 {
+    margin-bottom: 12px;
+}
+
+.upload-area {
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+}
+
+.upload-area.has-file {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.upload-area p {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.file-name {
+    font-size: 0.85rem;
+    color: #16a34a;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.ekg-status {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    display: none;
+}
+
+.ekg-status.info {
+    background: #eff6ff;
+    color: #1e40af;
+    display: block;
+}
+
+.ekg-status.success {
+    background: #f0fdf4;
+    color: #15803d;
+    display: block;
+}
+
+.ekg-status.error {
+    background: #fef2f2;
+    color: #dc2626;
+    display: block;
+}
+
+.ekg-result-area {
+    display: none;
+}
+
+.ekg-result-area.visible {
+    display: block;
+}
+
+.ekg-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-bottom: 16px;
+}
+
+.ekg-table th,
+.ekg-table td {
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.ekg-table th {
+    background: #f1f5f9;
+    font-weight: 600;
+    color: #475569;
+}
+
+.ekg-table td {
+    color: #1e293b;
+}
+
+.ekg-raw-toggle {
+    font-size: 0.85rem;
+    color: #1a56db;
+    cursor: pointer;
+    margin-bottom: 8px;
+    display: inline-block;
+}
+
+.ekg-raw-data {
+    display: none;
+    background: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+}
+
+.ekg-raw-data.visible {
+    display: block;
+}
+
+/* ========================================
+   Footer / Sonstiges
+   ======================================== */
+.app-footer {
+    text-align: center;
+    padding: 16px 0;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-top: auto;
+}
+
+.spacer {
+    height: 16px;
+}
+
+.btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.section-divider {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 20px 0;
+}
+
+/* ========================================
+   PWA: Standalone-Modus (installierte App)
+   ======================================== */
+@media (display-mode: standalone) {
+    .app-container {
+        padding-top: env(safe-area-inset-top, 16px);
+        padding-bottom: env(safe-area-inset-bottom, 16px);
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+    }
+}
+
+/* ========================================
+   PWA: Install-Banner
+   ======================================== */
+.install-banner {
+    display: none;
+    background: linear-gradient(135deg, #1e40af, #1a56db);
+    color: #fff;
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    box-shadow: 0 2px 8px rgba(26, 86, 219, 0.25);
+}
+
+.install-banner.visible {
+    display: flex;
+}
+
+.install-banner-text {
+    flex: 1;
+}
+
+.install-banner-text strong {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 0.92rem;
+}
+
+.btn-install {
+    background: #fff;
+    color: #1e40af;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+}
+
+.btn-install:active {
+    transform: scale(0.96);
+}
+
+.btn-install-dismiss {
+    background: transparent;
+    color: rgba(255,255,255,0.65);
+    border: none;
+    padding: 4px;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+@media (max-width: 380px) {
+    .app-container {
+        padding: 12px;
+    }
+    .card {
+        padding: 18px;
+    }
+    .question-text {
+        font-size: 1rem;
+    }
+    .answer-btn {
+        padding: 14px 14px;
+        font-size: 0.9rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- ========================================
+         Seite 1: Startseite / Patientenerfassung
+         ======================================== -->
+    <section id="page-start" class="page active">
+        <!-- PWA: Install-Banner (wird per JS eingeblendet wenn Installation moeglich) -->
+        <div class="install-banner" id="install-banner">
+            <div class="install-banner-text">
+                <strong>App installieren</strong>
+                F&uuml;r schnellen Zugriff auf Ihrem Homescreen.
+            </div>
+            <button class="btn-install" id="btn-install">Installieren</button>
+            <button class="btn-install-dismiss" id="btn-install-dismiss" aria-label="Schlie&szlig;en">&times;</button>
+        </div>
+
+        <div class="app-header">
+            <h1>Kardiale Amyloidose</h1>
+            <p>Fragebogen zur Risikoabsch&auml;tzung</p>
+        </div>
+
+        <div class="card">
+            <h2>Patientendaten</h2>
+            <div class="form-group">
+                <label for="input-vorname">Vorname</label>
+                <input type="text" id="input-vorname" placeholder="Ihr Vorname" autocomplete="given-name">
+                <div class="error-text" id="error-vorname">Bitte geben Sie Ihren Vornamen ein.</div>
+            </div>
+            <div class="form-group">
+                <label for="input-nachname">Nachname</label>
+                <input type="text" id="input-nachname" placeholder="Ihr Nachname" autocomplete="family-name">
+                <div class="error-text" id="error-nachname">Bitte geben Sie Ihren Nachnamen ein.</div>
+            </div>
+            <div class="form-group">
+                <label for="input-geburtsdatum">Geburtsdatum</label>
+                <input type="date" id="input-geburtsdatum">
+                <div class="error-text" id="error-geburtsdatum">Bitte geben Sie Ihr Geburtsdatum ein.</div>
+            </div>
+        </div>
+
+        <div class="card qr-section" id="qr-card" style="display:none;">
+            <div id="qr-container"></div>
+            <p>Session-QR-Code zur Zuordnung</p>
+        </div>
+
+        <button class="btn btn-primary" id="btn-start-questionnaire">Fragebogen starten</button>
+
+        <div class="app-footer">
+            <p>Diese Anwendung dient ausschlie&szlig;lich der Risikoabsch&auml;tzung und Diagnoseunterst&uuml;tzung. Sie stellt keine eigenst&auml;ndige Diagnose.</p>
+        </div>
+    </section>
+
+    <!-- ========================================
+         Seite 2: Fragebogen
+         ======================================== -->
+    <section id="page-questionnaire" class="page">
+        <div class="progress-wrapper">
+            <div class="progress-text" id="progress-text">Frage 1 von 13</div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progress-fill" style="width: 7.7%"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="question-title"></h3>
+            <p class="question-text" id="question-text"></p>
+            <div class="answer-options" id="answer-options"></div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn btn-secondary" id="btn-prev">Zur&uuml;ck</button>
+            <button class="btn btn-primary" id="btn-next" disabled>Weiter</button>
+        </div>
+    </section>
+
+    <!-- ========================================
+         Seite 3: Ergebnis
+         ======================================== -->
+    <section id="page-result" class="page">
+        <div class="app-header">
+            <h1>Auswertung</h1>
+            <p>Risikoabsch&auml;tzung Kardiale Amyloidose</p>
+        </div>
+
+        <div class="card">
+            <h2>Patienteninformationen</h2>
+            <div class="info-grid" id="result-patient-info"></div>
+            <div class="qr-section" style="margin-top:12px;">
+                <div id="qr-result-container"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Ergebnis</h2>
+            <div id="risk-display-container"></div>
+            <div class="contributing-factors" id="contributing-factors" style="display:none;">
+                <h4>Folgende Angaben haben zu dieser Einstufung beigetragen:</h4>
+                <ul id="contributing-list"></ul>
+            </div>
+        </div>
+
+        <div class="disclaimer">
+            <strong>Wichtiger Hinweis</strong>
+            Diese Anwendung dient der Risikoabsch&auml;tzung und Diagnoseunterst&uuml;tzung. Sie ersetzt keine &auml;rztliche Diagnosestellung. Bitte lassen Sie das Ergebnis &auml;rztlich bewerten.
+        </div>
+
+        <button class="btn btn-primary" id="btn-download-pdf">PDF herunterladen</button>
+
+        <hr class="section-divider">
+
+        <!-- EKG-Modul -->
+        <div class="card ekg-section">
+            <h2>EKG-Auswertung (optional)</h2>
+            <p style="font-size:0.88rem; color:#64748b; margin-bottom:16px;">
+                Laden Sie eine EKG-XML-Datei hoch, um eine automatisierte Auswertung anzufordern.
+            </p>
+
+            <div class="upload-area" id="upload-area">
+                <p>XML-Datei ausw&auml;hlen</p>
+                <label class="btn btn-outline btn-sm" for="ekg-file-input">Datei w&auml;hlen</label>
+                <input type="file" id="ekg-file-input" accept=".xml">
+                <div class="file-name" id="ekg-file-name" style="display:none;"></div>
+            </div>
+
+            <div class="ekg-status" id="ekg-status"></div>
+
+            <button class="btn btn-primary" id="btn-ekg-upload" style="display:none;">EKG auswerten</button>
+
+            <div class="ekg-result-area" id="ekg-result-area">
+                <h3 style="margin:16px 0 12px;">EKG-Ergebnis</h3>
+                <div id="ekg-result-content"></div>
+                <span class="ekg-raw-toggle" id="ekg-raw-toggle" style="display:none;">Rohdaten anzeigen / verbergen</span>
+                <div class="ekg-raw-data" id="ekg-raw-data"></div>
+                <div class="disclaimer" style="margin-top:12px;">
+                    Das EKG-Auswertungsergebnis wurde automatisiert erstellt und ersetzt keine &auml;rztliche Befundung.
+                </div>
+                <button class="btn btn-success" id="btn-download-ekg-pdf" style="margin-top:12px;">EKG-PDF herunterladen</button>
+            </div>
+        </div>
+
+        <hr class="section-divider">
+
+        <button class="btn btn-secondary" id="btn-restart">Neue Befragung starten</button>
+
+        <div class="app-footer">
+            <p>&copy; Risikoabsch&auml;tzung Kardiale Amyloidose &ndash; Nur zur Diagnoseunterst&uuml;tzung</p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+// ========================================
+// Session-Daten (nur im Arbeitsspeicher, keine persistente Speicherung)
+// ========================================
+const session = {
+    id: crypto.randomUUID(),
+    vorname: '',
+    nachname: '',
+    geburtsdatum: '',
+    answers: new Array(13).fill(null),
+    qrDataUrl: null,
+    evaluationTime: null,
+    riskResult: null,
+    ekgApiResponse: null
+};
+
+// ========================================
+// Fragenkatalog
+// PROJEKTLOGIK – kein validierter Score.
+// Schwellenwerte basieren auf klinischer Gewichtung etablierter Red Flags.
+// Nicht leitlinienvalidiert. Muss vor klinischem Einsatz aerztlich geprueft werden.
+// ========================================
+const questions = [
+    {
+        id: 1,
+        title: 'Belastungsatemnot',
+        text: 'Werden Sie bei allt\u00e4glichen T\u00e4tigkeiten \u2013 wie Treppensteigen, einem kurzen Spaziergang oder Haushaltsarbeiten \u2013 ungew\u00f6hnlich schnell kurzatmig?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Manchmal', points: 1 },
+            { label: 'Ja, regelm\u00e4\u00dfig', points: 2 }
+        ]
+    },
+    {
+        id: 2,
+        title: 'Bekannte Herzschw\u00e4che',
+        text: 'Hat Ihnen ein Arzt jemals gesagt, dass Ihr Herz nicht kr\u00e4ftig genug pumpt oder dass Sie eine Herzschw\u00e4che haben?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Ja, bekannt aber stabil', points: 2 },
+            { label: 'Ja, aktuell in Behandlung', points: 3 }
+        ]
+    },
+    {
+        id: 3,
+        title: 'Herzrhythmusst\u00f6rungen',
+        text: 'Haben Sie manchmal das Gef\u00fchl, dass Ihr Herz stolpert, zu schnell oder unregelm\u00e4\u00dfig schl\u00e4gt?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Gelegentlich', points: 1 },
+            { label: 'Ja, wurde auch vom Arzt festgestellt', points: 2 }
+        ]
+    },
+    {
+        id: 4,
+        title: 'Wassereinlagerungen',
+        text: 'Bemerken Sie, dass Ihre Kn\u00f6chel, Beine oder Ihr Bauch anschwellen, besonders abends?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Gelegentlich', points: 1 },
+            { label: 'Ja, regelm\u00e4\u00dfig', points: 2 }
+        ]
+    },
+    {
+        id: 5,
+        title: 'Schwindel und Ohnmacht',
+        text: 'Hatten Sie in letzter Zeit Schwindelanf\u00e4lle, Schwarzwerden vor den Augen oder sind Sie kurzzeitig ohnm\u00e4chtig geworden?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Einmal', points: 1 },
+            { label: 'Mehrfach', points: 3 }
+        ]
+    },
+    {
+        id: 6,
+        title: 'Blutdruckabfall beim Aufstehen',
+        text: 'Werden Sie schwindelig oder schwarz vor den Augen, wenn Sie sich schnell hinsetzen oder aufstehen?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Gelegentlich', points: 1 },
+            { label: 'Ja, h\u00e4ufig', points: 2 }
+        ]
+    },
+    {
+        id: 7,
+        title: 'Karpaltunnelsyndrom',
+        text: 'Wurden bei Ihnen jemals Taubheitsgef\u00fchle, Kribbeln oder Schmerzen in den H\u00e4nden festgestellt, die als Karpaltunnelsyndrom bezeichnet wurden? Wurde dies an beiden H\u00e4nden behandelt oder operiert?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Ja, einseitig', points: 1 },
+            { label: 'Ja, beidseitig \u2013 konservativ behandelt', points: 2 },
+            { label: 'Ja, beidseitig \u2013 operiert', points: 4 }
+        ]
+    },
+    {
+        id: 8,
+        title: 'Kribbeln oder Taubheit in H\u00e4nden und F\u00fc\u00dfen',
+        text: 'Haben Sie dauerhaft oder wiederkehrend ein Kribbeln, Taubheitsgef\u00fchl oder Brennen in den H\u00e4nden oder F\u00fc\u00dfen, ohne dass eine andere Ursache bekannt ist?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Gelegentlich', points: 1 },
+            { label: 'Ja, dauerhaft oder h\u00e4ufig', points: 2 }
+        ]
+    },
+    {
+        id: 9,
+        title: 'Wirbelsa\u0308ulenengpass / Spinalkanalstenose',
+        text: 'Wurde bei Ihnen jemals eine Verengung des Wirbelkanals an der Lendenwirbels\u00e4ule festgestellt oder operiert?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Ja, festgestellt aber nicht operiert', points: 1 },
+            { label: 'Ja, operiert', points: 3 }
+        ]
+    },
+    {
+        id: 10,
+        title: 'Bizepssehnenriss',
+        text: 'Haben Sie jemals einen Riss der Bizepssehne erlitten \u2013 zum Beispiel ohne ein schweres Unfallereignis?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Ja', points: 3 }
+        ]
+    },
+    {
+        id: 11,
+        title: 'Aortenklappenstenose',
+        text: 'Wurde bei Ihnen eine Verengung der Herzhauptklappe (Aortenklappe) festgestellt oder behandelt?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Ja, bekannt', points: 2 },
+            { label: 'Ja, bereits behandelt oder operiert', points: 2 }
+        ]
+    },
+    {
+        id: 12,
+        title: 'Auff\u00e4llige Herzuntersuchungen',
+        text: 'Wurde bei einem Ultraschall oder einer anderen Herzuntersuchung jemals festgestellt, dass Ihre Herzw\u00e4nde ungew\u00f6hnlich dick sind oder das Herz auff\u00e4llig aussieht?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Ja, wurde erw\u00e4hnt', points: 2 },
+            { label: 'Ja, wird weiter abgekl\u00e4rt', points: 3 }
+        ]
+    },
+    {
+        id: 13,
+        title: 'Familienanamnese',
+        text: 'Hatten Eltern, Geschwister oder andere nahe Verwandte eine Herzschw\u00e4che, eine Nervenerkrankung oder eine Erkrankung, die als \u201eAmyloidose\u201c oder \u201eAblagerungserkrankung\u201c bezeichnet wurde?',
+        options: [
+            // PROJEKTLOGIK – kein validierter Score
+            { label: 'Nein', points: 0 },
+            { label: 'Unsicher', points: 1 },
+            { label: 'Ja', points: 3 }
+        ]
+    }
+];
+
+// ========================================
+// DOM-Referenzen
+// ========================================
+const $ = (sel) => document.querySelector(sel);
+const inputVorname = $('#input-vorname');
+const inputNachname = $('#input-nachname');
+const inputGeburtsdatum = $('#input-geburtsdatum');
+const btnStartQuestionnaire = $('#btn-start-questionnaire');
+const btnPrev = $('#btn-prev');
+const btnNext = $('#btn-next');
+const btnDownloadPdf = $('#btn-download-pdf');
+const btnRestart = $('#btn-restart');
+const ekgFileInput = $('#ekg-file-input');
+const btnEkgUpload = $('#btn-ekg-upload');
+const btnDownloadEkgPdf = $('#btn-download-ekg-pdf');
+
+let currentQuestionIndex = 0;
+let qrInstance = null;
+
+// ========================================
+// Seitennavigation
+// ========================================
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    $('#page-' + pageId).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+// ========================================
+// QR-Code-Logik
+// Der QR-Code wird clientseitig mit qrcode.js generiert.
+// Format: CA-App|{uuid}|{name}|{geburtsdatum}
+// Dient nur der Zuordnung, nicht dem Wiederaufrufen gespeicherter Daten.
+// ========================================
+function generateQRCode() {
+    const vorname = inputVorname.value.trim();
+    const nachname = inputNachname.value.trim();
+    const geburtsdatum = inputGeburtsdatum.value;
+
+    if (!vorname || !nachname || !geburtsdatum) {
+        $('#qr-card').style.display = 'none';
+        return;
+    }
+
+    const qrData = 'CA-App|' + session.id + '|' + vorname + ' ' + nachname + '|' + geburtsdatum;
+
+    const container = $('#qr-container');
+    container.innerHTML = '';
+
+    qrInstance = new QRCode(container, {
+        text: qrData,
+        width: 150,
+        height: 150,
+        correctLevel: QRCode.CorrectLevel.M
+    });
+
+    $('#qr-card').style.display = 'block';
+
+    // QR-Code-Canvas per toDataURL() auslesen und in Session speichern
+    // Kurze Verzoegerung, da qrcode.js den Canvas asynchron rendert
+    setTimeout(function() {
+        const canvas = container.querySelector('canvas');
+        if (canvas) {
+            session.qrDataUrl = canvas.toDataURL('image/png');
+        }
+    }, 100);
+}
+
+inputVorname.addEventListener('input', generateQRCode);
+inputNachname.addEventListener('input', generateQRCode);
+inputGeburtsdatum.addEventListener('change', generateQRCode);
+
+// ========================================
+// Validierung Startseite
+// ========================================
+function validateStartPage() {
+    let valid = true;
+    const vorname = inputVorname.value.trim();
+    const nachname = inputNachname.value.trim();
+    const geburtsdatum = inputGeburtsdatum.value;
+
+    if (!vorname) {
+        inputVorname.classList.add('invalid');
+        $('#error-vorname').classList.add('visible');
+        valid = false;
+    } else {
+        inputVorname.classList.remove('invalid');
+        $('#error-vorname').classList.remove('visible');
+    }
+
+    if (!nachname) {
+        inputNachname.classList.add('invalid');
+        $('#error-nachname').classList.add('visible');
+        valid = false;
+    } else {
+        inputNachname.classList.remove('invalid');
+        $('#error-nachname').classList.remove('visible');
+    }
+
+    if (!geburtsdatum) {
+        inputGeburtsdatum.classList.add('invalid');
+        $('#error-geburtsdatum').classList.add('visible');
+        valid = false;
+    } else {
+        inputGeburtsdatum.classList.remove('invalid');
+        $('#error-geburtsdatum').classList.remove('visible');
+    }
+
+    return valid;
+}
+
+btnStartQuestionnaire.addEventListener('click', function() {
+    if (!validateStartPage()) return;
+
+    session.vorname = inputVorname.value.trim();
+    session.nachname = inputNachname.value.trim();
+    session.geburtsdatum = inputGeburtsdatum.value;
+
+    currentQuestionIndex = 0;
+    renderQuestion();
+    showPage('questionnaire');
+});
+
+// ========================================
+// Fragebogen-Navigation
+// ========================================
+function renderQuestion() {
+    const q = questions[currentQuestionIndex];
+    const total = questions.length;
+
+    $('#progress-text').textContent = 'Frage ' + (currentQuestionIndex + 1) + ' von ' + total;
+    $('#progress-fill').style.width = ((currentQuestionIndex + 1) / total * 100) + '%';
+
+    $('#question-title').textContent = 'Frage ' + (currentQuestionIndex + 1) + ': ' + q.title;
+    $('#question-text').textContent = q.text;
+
+    const optionsContainer = $('#answer-options');
+    optionsContainer.innerHTML = '';
+
+    q.options.forEach(function(opt, idx) {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.type = 'button';
+        btn.setAttribute('data-index', idx);
+
+        if (session.answers[currentQuestionIndex] !== null && session.answers[currentQuestionIndex].index === idx) {
+            btn.classList.add('selected');
+        }
+
+        btn.innerHTML = '<span class="answer-radio"></span><span>' + opt.label + '</span>';
+
+        btn.addEventListener('click', function() {
+            selectAnswer(idx);
+        });
+
+        optionsContainer.appendChild(btn);
+    });
+
+    btnPrev.style.visibility = currentQuestionIndex === 0 ? 'hidden' : 'visible';
+    btnNext.textContent = currentQuestionIndex === total - 1 ? 'Auswertung' : 'Weiter';
+    btnNext.disabled = session.answers[currentQuestionIndex] === null;
+}
+
+function selectAnswer(optionIndex) {
+    const q = questions[currentQuestionIndex];
+    session.answers[currentQuestionIndex] = {
+        index: optionIndex,
+        label: q.options[optionIndex].label,
+        points: q.options[optionIndex].points
+    };
+
+    document.querySelectorAll('.answer-btn').forEach(function(btn, idx) {
+        btn.classList.toggle('selected', idx === optionIndex);
+    });
+
+    btnNext.disabled = false;
+}
+
+btnPrev.addEventListener('click', function() {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+    } else {
+        showPage('start');
+    }
+});
+
+btnNext.addEventListener('click', function() {
+    if (session.answers[currentQuestionIndex] === null) return;
+
+    if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion();
+    } else {
+        evaluateAndShowResults();
+    }
+});
+
+// ========================================
+// PROJEKTLOGIK – Risikobewertung
+// Kein validierter Score. Schwellenwerte basieren auf klinischer Gewichtung
+// etablierter Red Flags. Nicht leitlinienvalidiert.
+// Muss vor klinischem Einsatz aerztlich geprueft werden.
+// ========================================
+function calculateAge(dateStr) {
+    const birth = new Date(dateStr);
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+        age--;
+    }
+    return age;
+}
+
+function calculateRisk() {
+    let totalPoints = 0;
+
+    session.answers.forEach(function(a) {
+        if (a) totalPoints += a.points;
+    });
+
+    // PROJEKTLOGIK – Altersgewichtung
+    // wtATTR tritt klinisch fast ausschliesslich ab 60 Jahren auf, haeufiger bei Maennern.
+    // Geschlecht wird nicht abgefragt, da kein Pflichtfeld und datenschutzsensibel.
+    const age = calculateAge(session.geburtsdatum);
+    let ageBonus = 0;
+    if (age >= 60) {
+        ageBonus = 1;
+        totalPoints += 1;
+    }
+
+    // Risikostufe nach Gesamtpunktzahl
+    let risk;
+    if (totalPoints <= 3) risk = 'niedrig';
+    else if (totalPoints <= 8) risk = 'mittel';
+    else risk = 'hoch';
+
+    // PROJEKTLOGIK – Zusatzregel: Einzelfragen mit hohem Red-Flag-Gewicht
+    // Allein bereits mittleres Risiko:
+    // Frage 7 (Index 6): "Ja, beidseitig – operiert" = 4 Punkte
+    // Frage 10 (Index 9): "Ja" = 3 Punkte
+    // Frage 9 (Index 8): "Ja, operiert" = 3 Punkte
+    if (session.answers[6] && session.answers[6].points === 4 && risk === 'niedrig') risk = 'mittel';
+    if (session.answers[9] && session.answers[9].points === 3 && risk === 'niedrig') risk = 'mittel';
+    if (session.answers[8] && session.answers[8].points === 3 && risk === 'niedrig') risk = 'mittel';
+
+    // Positiv beantwortete Fragen fuer Begruendungstext
+    const contributingFactors = [];
+    session.answers.forEach(function(a, i) {
+        if (a && a.points > 0) {
+            contributingFactors.push({
+                title: questions[i].title,
+                answer: a.label,
+                points: a.points
+            });
+        }
+    });
+
+    return {
+        totalPoints: totalPoints,
+        ageBonus: ageBonus,
+        risk: risk,
+        contributingFactors: contributingFactors
+    };
+}
+
+// ========================================
+// Ergebnisanzeige
+// ========================================
+function evaluateAndShowResults() {
+    session.evaluationTime = new Date();
+    session.riskResult = calculateRisk();
+
+    renderResultPage();
+    showPage('result');
+}
+
+function formatDateTime(date) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return pad(date.getDate()) + '.' + pad(date.getMonth() + 1) + '.' + date.getFullYear() +
+        ' um ' + pad(date.getHours()) + ':' + pad(date.getMinutes()) + ' Uhr';
+}
+
+function formatDate(dateStr) {
+    const parts = dateStr.split('-');
+    return parts[2] + '.' + parts[1] + '.' + parts[0];
+}
+
+function renderResultPage() {
+    const r = session.riskResult;
+
+    // Patienteninformationen
+    const infoHtml =
+        '<span class="info-label">Name:</span><span class="info-value">' + escHtml(session.vorname + ' ' + session.nachname) + '</span>' +
+        '<span class="info-label">Geburtsdatum:</span><span class="info-value">' + formatDate(session.geburtsdatum) + '</span>' +
+        '<span class="info-label">Session-ID:</span><span class="info-value">' + session.id + '</span>' +
+        '<span class="info-label">Auswertung:</span><span class="info-value">' + formatDateTime(session.evaluationTime) + '</span>';
+    $('#result-patient-info').innerHTML = infoHtml;
+
+    // QR-Code auf Ergebnisseite duplizieren
+    const qrResultContainer = $('#qr-result-container');
+    qrResultContainer.innerHTML = '';
+    if (session.qrDataUrl) {
+        const img = document.createElement('img');
+        img.src = session.qrDataUrl;
+        img.width = 120;
+        img.height = 120;
+        img.style.borderRadius = '8px';
+        qrResultContainer.appendChild(img);
+    }
+
+    // Risiko-Anzeige
+    const riskLabels = { niedrig: 'Niedriges Risiko', mittel: 'Mittleres Risiko', hoch: 'Hohes Risiko' };
+    let riskHtml = '<div class="risk-display risk-' + r.risk + '">';
+    riskHtml += '<div class="risk-label">Risikostufe</div>';
+    riskHtml += '<div class="risk-value">' + riskLabels[r.risk] + '</div>';
+    riskHtml += '<div class="risk-points">Gesamtpunktzahl: ' + r.totalPoints;
+    if (r.ageBonus > 0) riskHtml += ' (inkl. +' + r.ageBonus + ' Altersfaktor)';
+    riskHtml += '</div></div>';
+    $('#risk-display-container').innerHTML = riskHtml;
+
+    // Begruendungstext
+    if (r.contributingFactors.length > 0) {
+        const list = $('#contributing-list');
+        list.innerHTML = '';
+        r.contributingFactors.forEach(function(f) {
+            const li = document.createElement('li');
+            li.textContent = f.title + ' (\u201e' + f.answer + '\u201c)';
+            list.appendChild(li);
+        });
+        $('#contributing-factors').style.display = 'block';
+    } else {
+        $('#contributing-factors').style.display = 'none';
+    }
+
+    // EKG-Modul zuruecksetzen
+    resetEkgModule();
+}
+
+function escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+// ========================================
+// PDF-Erstellung (Haupt-PDF)
+// Erstellt mit jsPDF. QR-Code wird als Bild via canvas.toDataURL() eingebettet.
+// ========================================
+btnDownloadPdf.addEventListener('click', function() {
+    generateMainPdf();
+});
+
+function generateMainPdf() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    const contentWidth = pageWidth - 2 * margin;
+    let y = 20;
+
+    function checkPageBreak(needed) {
+        if (y + needed > 275) {
+            doc.addPage();
+            y = 20;
+        }
+    }
+
+    // Titel
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Kardiale Amyloidose \u2013 Risikoabsch\u00e4tzung', margin, y);
+    y += 10;
+
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(100);
+    doc.text('PROJEKTLOGIK \u2013 kein validierter Score. Muss vor klinischem Einsatz \u00e4rztlich gepr\u00fcft werden.', margin, y);
+    doc.setTextColor(0);
+    y += 10;
+
+    // QR-Code einbetten
+    if (session.qrDataUrl) {
+        doc.addImage(session.qrDataUrl, 'PNG', pageWidth - margin - 30, y - 5, 30, 30);
+    }
+
+    // Patientendaten
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Patientendaten', margin, y);
+    y += 7;
+
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Name: ' + session.vorname + ' ' + session.nachname, margin, y); y += 5;
+    doc.text('Geburtsdatum: ' + formatDate(session.geburtsdatum), margin, y); y += 5;
+    doc.text('Session-ID: ' + session.id, margin, y); y += 5;
+    doc.text('Auswertung: ' + formatDateTime(session.evaluationTime), margin, y); y += 12;
+
+    // Risikostufe
+    const riskLabels = { niedrig: 'Niedriges Risiko', mittel: 'Mittleres Risiko', hoch: 'Hohes Risiko' };
+    const r = session.riskResult;
+
+    doc.setFontSize(13);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Ergebnis: ' + riskLabels[r.risk], margin, y);
+    y += 6;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    let pointsText = 'Gesamtpunktzahl: ' + r.totalPoints;
+    if (r.ageBonus > 0) pointsText += ' (inkl. +' + r.ageBonus + ' Altersfaktor ab 60 Jahre)';
+    doc.text(pointsText, margin, y);
+    y += 10;
+
+    // Begruendung
+    if (r.contributingFactors.length > 0) {
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Beitragende Faktoren', margin, y);
+        y += 6;
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        r.contributingFactors.forEach(function(f) {
+            checkPageBreak(6);
+            doc.text('\u2022 ' + f.title + ' (\u201e' + f.answer + '\u201c)', margin + 2, y);
+            y += 5;
+        });
+        y += 5;
+    }
+
+    // Alle Antworten
+    checkPageBreak(15);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Alle Antworten im Detail', margin, y);
+    y += 7;
+
+    questions.forEach(function(q, i) {
+        checkPageBreak(14);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'bold');
+        const titleLines = doc.splitTextToSize('Frage ' + (i + 1) + ': ' + q.title, contentWidth);
+        titleLines.forEach(function(line) {
+            doc.text(line, margin, y); y += 4;
+        });
+
+        doc.setFont('helvetica', 'normal');
+        const a = session.answers[i];
+        if (a) {
+            doc.text('Antwort: ' + a.label + ' (' + a.points + ' Punkte)', margin + 2, y);
+        } else {
+            doc.text('Antwort: Nicht beantwortet', margin + 2, y);
+        }
+        y += 7;
+    });
+
+    // Hinweis
+    checkPageBreak(25);
+    y += 5;
+    doc.setDrawColor(200, 160, 0);
+    doc.setFillColor(254, 243, 199);
+    doc.roundedRect(margin, y, contentWidth, 22, 2, 2, 'FD');
+    y += 6;
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Wichtiger Hinweis', margin + 4, y);
+    y += 4;
+    doc.setFont('helvetica', 'normal');
+    const disclaimer = 'Diese Anwendung dient der Risikoabsch\u00e4tzung und Diagnoseunterst\u00fctzung. ' +
+        'Sie ersetzt keine \u00e4rztliche Diagnosestellung. Bitte lassen Sie das Ergebnis \u00e4rztlich bewerten.';
+    const disclaimerLines = doc.splitTextToSize(disclaimer, contentWidth - 8);
+    disclaimerLines.forEach(function(line) {
+        doc.text(line, margin + 4, y); y += 4;
+    });
+
+    // Dateiname: CA-Auswertung_{Nachname}_{JJJJMMTT}.pdf
+    const now = session.evaluationTime;
+    const dateStr = String(now.getFullYear()) +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        String(now.getDate()).padStart(2, '0');
+    const filename = 'CA-Auswertung_' + session.nachname.replace(/\s+/g, '-') + '_' + dateStr + '.pdf';
+
+    doc.save(filename);
+}
+
+// ========================================
+// EKG-Modul
+// XML-Upload, Validierung, API-Anbindung (mit Platzhaltern)
+// ========================================
+
+// --- EKG-Upload-Logik ---
+let selectedEkgFile = null;
+
+ekgFileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) {
+        resetEkgFileSelection();
+        return;
+    }
+
+    // Pruefen: Endung XML
+    if (!file.name.toLowerCase().endsWith('.xml')) {
+        showEkgStatus('Bitte w\u00e4hlen Sie eine g\u00fcltige XML-Datei aus.', 'error');
+        resetEkgFileSelection();
+        return;
+    }
+
+    selectedEkgFile = file;
+    $('#upload-area').classList.add('has-file');
+    $('#ekg-file-name').textContent = file.name;
+    $('#ekg-file-name').style.display = 'block';
+    $('#btn-ekg-upload').style.display = 'block';
+    showEkgStatus('', '');
+});
+
+function resetEkgFileSelection() {
+    selectedEkgFile = null;
+    ekgFileInput.value = '';
+    $('#upload-area').classList.remove('has-file');
+    $('#ekg-file-name').style.display = 'none';
+    $('#btn-ekg-upload').style.display = 'none';
+}
+
+function resetEkgModule() {
+    resetEkgFileSelection();
+    showEkgStatus('', '');
+    $('#ekg-result-area').classList.remove('visible');
+    session.ekgApiResponse = null;
+}
+
+function showEkgStatus(message, type) {
+    const el = $('#ekg-status');
+    el.className = 'ekg-status';
+    if (message && type) {
+        el.textContent = message;
+        el.classList.add(type);
+    }
+}
+
+btnEkgUpload.addEventListener('click', function() {
+    if (!selectedEkgFile) {
+        showEkgStatus('Bitte w\u00e4hlen Sie zuerst eine XML-Datei aus.', 'error');
+        return;
+    }
+    processEkgFile(selectedEkgFile);
+});
+
+function processEkgFile(file) {
+    showEkgStatus('Datei wird gelesen und gepr\u00fcft\u2026', 'info');
+
+    const reader = new FileReader();
+
+    reader.onerror = function() {
+        showEkgStatus('Die Datei konnte nicht gelesen werden.', 'error');
+    };
+
+    reader.onload = function(e) {
+        const content = e.target.result;
+
+        // XML parsebar pruefen
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(content, 'application/xml');
+        const parseError = xmlDoc.querySelector('parsererror');
+
+        if (parseError) {
+            showEkgStatus('Die Datei enth\u00e4lt kein g\u00fcltiges XML. Bitte pr\u00fcfen Sie die Datei.', 'error');
+            return;
+        }
+
+        showEkgStatus('XML-Datei erfolgreich gelesen. Auswertung wird angefordert\u2026', 'info');
+        sendEkgToApi(file, content);
+    };
+
+    reader.readAsText(file);
+}
+
+// --- API-Anbindung (nur Platzhalter) ---
+// ACHTUNG: Alle API-Endpunkte, Authentifizierungsdaten und Feldnamen
+// sind Platzhalter und muessen vor dem produktiven Einsatz durch echte
+// Konfigurationsdaten ersetzt werden.
+async function sendEkgToApi(file, xmlContent) {
+    try {
+        // Schritt 1: OAuth-Token anfordern
+        // Hier muss spaeter die echte Token-URL und Credentials eingetragen werden.
+        const tokenUrl = 'TODO_OAUTH_TOKEN_URL';       // Platzhalter: OAuth-Token-Endpunkt
+        const clientId = 'TODO_OAUTH_CLIENT_ID';        // Platzhalter: OAuth Client-ID
+        const clientSecret = 'TODO_OAUTH_CLIENT_SECRET'; // Platzhalter: OAuth Client-Secret
+        const scope = 'TODO_OAUTH_SCOPE';               // Platzhalter: OAuth Scope
+
+        /*
+        // OAuth-Token-Anfrage (aktivieren wenn echte Daten vorhanden):
+        const tokenResponse = await fetch(tokenUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                grant_type: 'client_credentials',
+                client_id: clientId,
+                client_secret: clientSecret,
+                scope: scope
+            })
+        });
+
+        if (!tokenResponse.ok) {
+            throw new Error('Token-Anfrage fehlgeschlagen: HTTP ' + tokenResponse.status);
+        }
+
+        const tokenData = await tokenResponse.json();
+        const accessToken = tokenData.access_token;
+        */
+
+        // Schritt 2: EKG-Datei an API senden
+        const apiEndpoint = 'TODO_API_ENDPOINT';              // Platzhalter: API-Endpunkt fuer EKG-Upload
+        const authHeaderName = 'TODO_AUTH_HEADER_NAME';       // Platzhalter: Name des Authentifizierungs-Headers
+        const authScheme = 'TODO_AUTH_SCHEME';                // Platzhalter: Auth-Schema (z.B. Bearer)
+        const fileFieldName = 'TODO_FILE_FIELD_NAME';         // Platzhalter: Feldname fuer die Datei im FormData
+        const patientNameField = 'TODO_PATIENT_NAME_FIELD';   // Platzhalter: Feldname fuer Patientenname
+        const birthdateField = 'TODO_BIRTHDATE_FIELD';        // Platzhalter: Feldname fuer Geburtsdatum
+
+        /*
+        // API-Anfrage (aktivieren wenn echte Daten vorhanden):
+        const formData = new FormData();
+        formData.append(fileFieldName, file);
+        formData.append(patientNameField, session.vorname + ' ' + session.nachname);
+        formData.append(birthdateField, session.geburtsdatum);
+
+        const apiResponse = await fetch(apiEndpoint, {
+            method: 'POST',
+            headers: {
+                [authHeaderName]: authScheme + ' ' + accessToken
+            },
+            body: formData
+        });
+
+        if (!apiResponse.ok) {
+            throw new Error('API-Anfrage fehlgeschlagen: HTTP ' + apiResponse.status);
+        }
+
+        const result = await apiResponse.json();
+
+        // TODO_RESPONSE_FIELD_INTERPRETATION: Hier muss die Interpretation
+        // der API-Antwort angepasst werden, sobald das Antwortformat bekannt ist.
+        */
+
+        // Da die API noch nicht konfiguriert ist, Hinweis anzeigen:
+        showEkgStatus(
+            'Die API-Anbindung ist noch nicht konfiguriert. ' +
+            'Bitte ersetzen Sie die Platzhalter (TODO_API_ENDPOINT, TODO_OAUTH_TOKEN_URL usw.) ' +
+            'im Quellcode durch die tats\u00e4chlichen Zugangsdaten.',
+            'error'
+        );
+
+    } catch (err) {
+        // Fehlerbehandlung: Netzwerkfehler, HTTP-Fehler, leere/ungueltige Antwort
+        if (err.message.includes('TODO_')) {
+            showEkgStatus(
+                'Die API-Anbindung ist noch nicht konfiguriert. Platzhalter m\u00fcssen ersetzt werden.',
+                'error'
+            );
+        } else {
+            showEkgStatus('Fehler bei der EKG-Auswertung: ' + err.message, 'error');
+        }
+    }
+}
+
+// Wird aufgerufen, wenn eine echte API-Antwort vorliegt
+function displayEkgResult(data) {
+    session.ekgApiResponse = data;
+    const container = $('#ekg-result-content');
+    container.innerHTML = '';
+
+    // Strukturierte Darstellung als Tabelle
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+        const table = document.createElement('table');
+        table.className = 'ekg-table';
+
+        const thead = document.createElement('thead');
+        const headerRow = document.createElement('tr');
+        const th1 = document.createElement('th'); th1.textContent = 'Feld';
+        const th2 = document.createElement('th'); th2.textContent = 'Wert';
+        headerRow.appendChild(th1);
+        headerRow.appendChild(th2);
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        renderObjectToTable(data, tbody, '');
+        table.appendChild(tbody);
+        container.appendChild(table);
+
+        // Interpretation/Zusammenfassung wenn vorhanden
+        // TODO_RESPONSE_FIELD_INTERPRETATION: Feldname fuer Interpretation anpassen
+        if (data.interpretation || data.summary || data.zusammenfassung) {
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'card';
+            summaryDiv.style.marginTop = '12px';
+            summaryDiv.innerHTML = '<h3>Interpretation</h3><p>' +
+                escHtml(data.interpretation || data.summary || data.zusammenfassung) + '</p>';
+            container.appendChild(summaryDiv);
+        }
+    } else {
+        container.innerHTML = '<p>Unerwartetes Antwortformat. Siehe Rohdaten.</p>';
+    }
+
+    // Rohdaten optional anzeigen
+    $('#ekg-raw-data').textContent = JSON.stringify(data, null, 2);
+    $('#ekg-raw-toggle').style.display = 'inline-block';
+
+    $('#ekg-result-area').classList.add('visible');
+    showEkgStatus('EKG-Auswertung erfolgreich empfangen.', 'success');
+}
+
+// Generisch rekursive Darstellung von Objekten als Tabellenzeilen
+function renderObjectToTable(obj, tbody, prefix) {
+    for (const key in obj) {
+        if (!obj.hasOwnProperty(key)) continue;
+        const val = obj[key];
+        const displayKey = prefix ? prefix + '.' + key : key;
+
+        if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+            renderObjectToTable(val, tbody, displayKey);
+        } else {
+            const row = document.createElement('tr');
+            const tdKey = document.createElement('td'); tdKey.textContent = displayKey;
+            const tdVal = document.createElement('td');
+            tdVal.textContent = Array.isArray(val) ? JSON.stringify(val) : String(val);
+            row.appendChild(tdKey);
+            row.appendChild(tdVal);
+            tbody.appendChild(row);
+        }
+    }
+}
+
+// Rohdaten-Toggle
+$('#ekg-raw-toggle').addEventListener('click', function() {
+    $('#ekg-raw-data').classList.toggle('visible');
+});
+
+// ========================================
+// EKG-PDF-Erstellung
+// Separates PDF fuer die EKG-Auswertung mit jsPDF.
+// QR-Code wird als Bild via canvas.toDataURL() eingebettet.
+// ========================================
+btnDownloadEkgPdf.addEventListener('click', function() {
+    generateEkgPdf();
+});
+
+function generateEkgPdf() {
+    if (!session.ekgApiResponse) {
+        showEkgStatus('Kein EKG-Ergebnis vorhanden.', 'error');
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    const contentWidth = pageWidth - 2 * margin;
+    let y = 20;
+
+    function checkPageBreak(needed) {
+        if (y + needed > 275) {
+            doc.addPage();
+            y = 20;
+        }
+    }
+
+    // Titel
+    doc.setFontSize(18);
+    doc.setFont('helvetica', 'bold');
+    doc.text('EKG-Auswertung', margin, y);
+    y += 10;
+
+    // QR-Code einbetten
+    if (session.qrDataUrl) {
+        doc.addImage(session.qrDataUrl, 'PNG', pageWidth - margin - 30, y - 5, 30, 30);
+    }
+
+    // Patientendaten
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Patientendaten', margin, y);
+    y += 7;
+
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Name: ' + session.vorname + ' ' + session.nachname, margin, y); y += 5;
+    doc.text('Geburtsdatum: ' + formatDate(session.geburtsdatum), margin, y); y += 5;
+    doc.text('Session-ID: ' + session.id, margin, y); y += 5;
+
+    const ekgTime = new Date();
+    doc.text('EKG-Auswertung: ' + formatDateTime(ekgTime), margin, y); y += 12;
+
+    // API-Antwort strukturiert
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Auswertungsergebnis', margin, y);
+    y += 7;
+
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    renderObjectToPdf(doc, session.ekgApiResponse, margin, contentWidth, '', function(newY) { y = newY; }, y, checkPageBreak);
+
+    // Interpretation
+    const data = session.ekgApiResponse;
+    if (data.interpretation || data.summary || data.zusammenfassung) {
+        y += 5;
+        checkPageBreak(15);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Interpretation', margin, y); y += 6;
+        doc.setFont('helvetica', 'normal');
+        const interpText = data.interpretation || data.summary || data.zusammenfassung;
+        const lines = doc.splitTextToSize(interpText, contentWidth);
+        lines.forEach(function(line) {
+            checkPageBreak(5);
+            doc.text(line, margin, y); y += 5;
+        });
+    }
+
+    // Hinweis
+    y += 8;
+    checkPageBreak(25);
+    doc.setDrawColor(200, 160, 0);
+    doc.setFillColor(254, 243, 199);
+    doc.roundedRect(margin, y, contentWidth, 18, 2, 2, 'FD');
+    y += 6;
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Wichtiger Hinweis', margin + 4, y); y += 4;
+    doc.setFont('helvetica', 'normal');
+    const ekgDisclaimer = 'Das EKG-Auswertungsergebnis wurde automatisiert erstellt und ersetzt keine \u00e4rztliche Befundung.';
+    const dLines = doc.splitTextToSize(ekgDisclaimer, contentWidth - 8);
+    dLines.forEach(function(line) {
+        doc.text(line, margin + 4, y); y += 4;
+    });
+
+    const now = ekgTime;
+    const dateStr = String(now.getFullYear()) +
+        String(now.getMonth() + 1).padStart(2, '0') +
+        String(now.getDate()).padStart(2, '0');
+    const filename = 'EKG-Auswertung_' + session.nachname.replace(/\s+/g, '-') + '_' + dateStr + '.pdf';
+
+    doc.save(filename);
+}
+
+function renderObjectToPdf(doc, obj, margin, contentWidth, prefix, setY, y, checkPageBreak) {
+    for (const key in obj) {
+        if (!obj.hasOwnProperty(key)) continue;
+        const val = obj[key];
+        const displayKey = prefix ? prefix + '.' + key : key;
+
+        if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
+            renderObjectToPdf(doc, val, margin, contentWidth, displayKey, setY, y, checkPageBreak);
+        } else {
+            checkPageBreak(6);
+            const text = displayKey + ': ' + (Array.isArray(val) ? JSON.stringify(val) : String(val));
+            const lines = doc.splitTextToSize(text, contentWidth);
+            lines.forEach(function(line) {
+                checkPageBreak(5);
+                doc.text(line, margin, y);
+                y += 5;
+            });
+        }
+    }
+    setY(y);
+}
+
+// ========================================
+// Neue Befragung starten
+// ========================================
+btnRestart.addEventListener('click', function() {
+    session.id = crypto.randomUUID();
+    session.vorname = '';
+    session.nachname = '';
+    session.geburtsdatum = '';
+    session.answers = new Array(13).fill(null);
+    session.qrDataUrl = null;
+    session.evaluationTime = null;
+    session.riskResult = null;
+    session.ekgApiResponse = null;
+
+    inputVorname.value = '';
+    inputNachname.value = '';
+    inputGeburtsdatum.value = '';
+    $('#qr-card').style.display = 'none';
+    $('#qr-container').innerHTML = '';
+    qrInstance = null;
+    currentQuestionIndex = 0;
+
+    showPage('start');
+});
+
+// ========================================
+// PWA: Service Worker Registrierung
+// Ermoeglicht Offline-Nutzung und Installation auf dem Homescreen.
+// ========================================
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').then(function(registration) {
+            registration.addEventListener('updatefound', function() {
+                var newWorker = registration.installing;
+                if (newWorker) {
+                    newWorker.addEventListener('statechange', function() {
+                        if (newWorker.state === 'activated' && navigator.serviceWorker.controller) {
+                            // Neue Version verfuegbar – bei naechstem Laden aktiv
+                        }
+                    });
+                }
+            });
+        }).catch(function() {
+            // SW-Registrierung fehlgeschlagen – App funktioniert trotzdem
+        });
+    });
+}
+
+// ========================================
+// PWA: Install-Prompt (Android / Desktop Chrome)
+// Zeigt ein Banner an, wenn der Browser die Installation anbietet.
+// ========================================
+var deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    $('#install-banner').classList.add('visible');
+});
+
+$('#btn-install').addEventListener('click', function() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function() {
+        deferredInstallPrompt = null;
+        $('#install-banner').classList.remove('visible');
+    });
+});
+
+$('#btn-install-dismiss').addEventListener('click', function() {
+    $('#install-banner').classList.remove('visible');
+    deferredInstallPrompt = null;
+});
+
+window.addEventListener('appinstalled', function() {
+    $('#install-banner').classList.remove('visible');
+    deferredInstallPrompt = null;
+});
+
+// ========================================
+// PWA: iOS Apple-Touch-Icon als PNG generieren
+// iOS unterstuetzt kein SVG fuer apple-touch-icon.
+// Daher wird ein PNG-Icon per Canvas erzeugt und als data-URI gesetzt.
+// ========================================
+(function generateAppleTouchIcon() {
+    try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        var s = 180;
+        var r = s * 0.18;
+
+        // Blauer Hintergrund mit abgerundeten Ecken
+        ctx.fillStyle = '#1a56db';
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(s - r, 0);
+        ctx.quadraticCurveTo(s, 0, s, r);
+        ctx.lineTo(s, s - r);
+        ctx.quadraticCurveTo(s, s, s - r, s);
+        ctx.lineTo(r, s);
+        ctx.quadraticCurveTo(0, s, 0, s - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // "CA" Text
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold ' + Math.round(s * 0.38) + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CA', s / 2, s * 0.44);
+
+        // EKG-Linie
+        ctx.strokeStyle = '#ffffff';
+        ctx.globalAlpha = 0.6;
+        ctx.lineWidth = s * 0.016;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        var ly = s * 0.68;
+        ctx.beginPath();
+        ctx.moveTo(s * 0.22, ly);
+        ctx.lineTo(s * 0.36, ly);
+        ctx.lineTo(s * 0.41, ly - s * 0.07);
+        ctx.lineTo(s * 0.48, ly + s * 0.09);
+        ctx.lineTo(s * 0.54, ly - s * 0.045);
+        ctx.lineTo(s * 0.59, ly);
+        ctx.lineTo(s * 0.78, ly);
+        ctx.stroke();
+
+        var dataUrl = canvas.toDataURL('image/png');
+        var link = document.getElementById('apple-touch-icon');
+        if (link) link.href = dataUrl;
+    } catch (e) {
+        // Fallback: SVG-Icon bleibt gesetzt
+    }
+})();
+</script>
+
+</body>
+</html>
